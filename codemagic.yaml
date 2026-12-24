@@ -1,0 +1,38 @@
+workflows:
+  major-terminal-unsigned:
+    name: Build MAJOR TERMINAL (Unsigned IPA inside ZIP)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+      - name: Generate Xcode Project
+        script: |
+          xcodegen generate
+      - name: Build Unsigned iOS App (ARM64)
+        script: |
+          xcodebuild clean build \
+            -project MajorTerminal.xcodeproj \
+            -scheme MajorTerminal \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="" \
+            SYMROOT=build_out
+      - name: Package IPA inside ZIP
+        script: |
+          rm -rf Payload MajorTerminal_Unsigned.ipa MajorTerminal_Unsigned_IPA.zip
+          mkdir -p Payload
+          cp -r build_out/Release-iphoneos/MajorTerminal.app Payload/
+          zip -r MajorTerminal_Unsigned.ipa Payload
+          zip -j MajorTerminal_Unsigned_IPA.zip MajorTerminal_Unsigned.ipa
+          ls -lh MajorTerminal_Unsigned.ipa MajorTerminal_Unsigned_IPA.zip
+    artifacts:
+      - MajorTerminal_Unsigned_IPA.zip
