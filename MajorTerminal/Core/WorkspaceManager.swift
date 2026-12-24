@@ -133,7 +133,7 @@ public final class WorkspaceManager {
         if fm.fileExists(atPath: dst.path) {
             try fm.removeItem(at: dst)
         }
-        try fm.moveItem(at: src, at: dst)
+        try fm.moveItem(at: src, to: dst)
     }
 
     public func deleteProjectFolder(_ folderName: String) {
